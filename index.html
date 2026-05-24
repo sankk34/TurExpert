@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТурЭксперт | Туристическая компания</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .client-nav { display: flex; gap: 20px; align-items: center; }
+        .client-welcome { font-size: 14px; color: #1abc9c; font-weight: 500; }
+        .client-logout { background: none; border: 1px solid #ddd; padding: 6px 14px; border-radius: 30px; cursor: pointer; }
+        .client-modal .modal-content { max-width: 380px; }
+        .client-modal .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .client-modal .tab-btn { flex: 1; background: none; border: none; padding: 10px; cursor: pointer; border-radius: 10px; }
+        .client-modal .tab-btn.active { background: #1abc9c; color: white; }
+        .client-modal .tab-pane { display: none; }
+        .client-modal .tab-pane.active { display: block; }
+        .direction-img { height: 200px; background-size: cover !important; background-position: center !important; display: flex; align-items: flex-end; justify-content: flex-end; padding: 12px; border-radius: 20px 20px 0 0; }
+        
+        /* Стили для калькулятора */
+        .calculator-card {
+            background: #f8f9fa;
+            border-radius: 24px;
+            padding: 32px;
+        }
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .calc-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .calc-select, .calc-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+        .calc-field-checkbox {
+            display: flex;
+            align-items: center;
+        }
+        .calc-field-checkbox label {
+            margin-bottom: 0;
+            margin-left: 8px;
+        }
+        .calculator-result {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1abc9c;
+            border: 2px solid #1abc9c20;
+        }
+        .btn-secondary {
+            background: #2c3e50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+        }
+        .btn-secondary:hover {
+            background: #1a2a3a;
+        }
+        
+        @media (max-width: 768px) { 
+            .client-nav { flex-wrap: wrap; justify-content: center; }
+            .calculator-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <div class="logo"><div class="logo-icon">✈</div><div><div class="logo-text">ТурЭксперт</div><div class="logo-slogan">Путешествуйте с нами с 2015</div></div></div>
+            <nav class="nav"><a href="#directions" class="nav-link">Направления</a><a href="#calculator" class="nav-link">Калькулятор</a><a href="#reviews" class="nav-link">Отзывы</a><a href="#faq" class="nav-link">FAQ</a><a href="#" class="nav-link nav-link-admin" id="adminLoginBtn">Админ-панель</a></nav>
+            <div class="client-nav" id="clientNav">
+                <div class="header-phone">📞 8 (800) 555-23-23</div>
+                <div id="authButtons"><button class="btn btn-outline" id="openClientAuthBtn">Войти</button></div>
+                <div id="userPanel" style="display:none;"><span class="client-welcome" id="userName"></span><button class="client-logout" id="clientLogoutBtn">Выйти</button></div>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-container">
+            <div class="hero-content"><h1 class="hero-title">Откройте мир<br>с нами</h1><p class="hero-subtitle">Раннее бронирование лета 2026 — скидка до 15%</p><div class="hero-stats"><div class="stat-item"><div class="stat-value">15 000+</div><div class="stat-label">счастливых туристов</div></div><div class="stat-item"><div class="stat-value">35</div><div class="stat-label">стран мира</div></div><div class="stat-item"><div class="stat-value">4.9</div><div class="stat-label">рейтинг</div></div></div><a href="#application" class="btn btn-primary hero-btn">Подобрать тур →</a></div>
+            <div class="hero-offer"><div class="hot-tour-badge">🔥 Горящий тур</div><div class="hot-tour-title">Турция, Анталия</div><div class="hot-tour-desc">7 ночей, 5* ULTRA ALL</div><div class="hot-tour-price">89 900 ₽ <span>на двоих</span></div><a href="#application" class="btn btn-outline-light">Забронировать</a></div>
+        </div>
+    </section>
+
+    <!-- НАПРАВЛЕНИЯ -->
+    <section class="directions" id="directions">
+        <div class="container">
+            <h2 class="section-title">Популярные <span class="highlight">направления</span></h2>
+            <p class="section-subtitle">Выберите страну для вашего идеального отпуска</p>
+            <div class="directions-grid">
+                <div class="direction-card">
+                    <div class="direction-img" style="background: url('image/турция.jpg'); background-size: cover; background-position: center;"><div class="direction-price">от 89 900 ₽</div></div>
+                    <div class="direction-content"><div class="direction-title">Турция</div><div class="direction-desc">Пляжный отдых, 5* отели, ULTRA ALL</div></div>
+                </div>
+                <div class="direction-card">
+                    <div class="direction-img" style="background: url('image/египет.jpg'); background-size: cover; background-position: center;"><div class="direction-price">от 75 900 ₽</div></div>
+                    <div class="direction-content"><div class="direction-title">Египет</div><div class="direction-desc">Красное море, дайвинг, круглый год</div></div>
+                </div>
+                <div class="direction-card">
+                    <div class="direction-img" style="background: url('image/тайланд.jpg'); background-size: cover; background-position: center;"><div class="direction-price">от 129 900 ₽</div></div>
+                    <div class="direction-content"><div class="direction-title">Таиланд</div><div class="direction-desc">Экзотика, острова, райский отдых</div></div>
+                </div>
+                <div class="direction-card">
+                    <div class="direction-img" style="background: url('image/дубай.jpg'); background-size: cover; background-position: center;"><div class="direction-price">от 149 900 ₽</div></div>
+                    <div class="direction-content"><div class="direction-title">ОАЭ (Дубай)</div><div class="direction-desc">Роскошь, шопинг, небоскрёбы</div></div>
+                </div>
+                <div class="direction-card">
+                    <div class="direction-img" style="background: url('image/мальдивы.jpg'); background-size: cover; background-position: center;"><div class="direction-price">от 249 900 ₽</div></div>
+                    <div class="direction-content"><div class="direction-title">Мальдивы</div><div class="direction-desc">Райский отдых, бирюзовая вода</div></div>
+                </div>
+                <div class="direction-card">
+                    <div class="direction-img" style="background: url('image/красная поляна.jpg'); background-size: cover; background-position: center;"><div class="direction-price">от 65 900 ₽</div></div>
+                    <div class="direction-content"><div class="direction-title">Красная Поляна</div><div class="direction-desc">Горнолыжный курорт, активный отдых</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ТУРИСТИЧЕСКИЙ КАЛЬКУЛЯТОР (полный стиль) -->
+    <section class="calculator" id="calculator">
+        <div class="container">
+            <h2 class="section-title">Туристический <span class="highlight">калькулятор</span></h2>
+            <p class="section-subtitle">Рассчитайте примерную стоимость вашей поездки</p>
+            <div class="calculator-card">
+                <div class="calculator-grid">
+                    <div class="calc-field">
+                        <label>Направление</label>
+                        <select id="calcDestination" class="calc-select">
+                            <option value="turkey">Турция</option>
+                            <option value="egypt">Египет</option>
+                            <option value="thailand">Таиланд</option>
+                            <option value="uae">ОАЭ (Дубай)</option>
+                            <option value="maldives">Мальдивы</option>
+                            <option value="rosa">Красная Поляна</option>
+                        </select>
+                    </div>
+                    <div class="calc-field">
+                        <label>Сезон</label>
+                        <select id="calcSeason" class="calc-select">
+                            <option value="high">Высокий сезон (+25%)</option>
+                            <option value="shoulder">Промежуточный</option>
+                            <option value="low">Низкий сезон (-15%)</option>
+                        </select>
+                    </div>
+                    <div class="calc-field">
+                        <label>Взрослые (12+)</label>
+                        <input type="number" id="calcAdults" min="1" max="10" value="2" class="calc-input">
+                    </div>
+                    <div class="calc-field">
+                        <label>Дети (2-12 лет)</label>
+                        <input type="number" id="calcChildren" min="0" max="5" value="0" class="calc-input">
+                    </div>
+                    <div class="calc-field">
+                        <label>Тип питания</label>
+                        <select id="calcMeal" class="calc-select">
+                            <option value="RO">RO (без питания)</option>
+                            <option value="BB">BB (завтраки)</option>
+                            <option value="HB">HB (завтрак+ужин)</option>
+                            <option value="AI">AI (всё включено)</option>
+                            <option value="ULTRA">ULTRA ALL (ультра всё включено)</option>
+                        </select>
+                    </div>
+                    <div class="calc-field">
+                        <label>Количество ночей</label>
+                        <input type="number" id="calcNights" min="3" max="30" value="7" class="calc-input">
+                    </div>
+                    <div class="calc-field calc-field-checkbox">
+                        <label>
+                            <input type="checkbox" id="calcTransfer"> Трансфер из аэропорта (+7 000 ₽)
+                        </label>
+                    </div>
+                    <div class="calc-field">
+                        <button id="calcBtn" class="btn-secondary">Рассчитать стоимость</button>
+                    </div>
+                </div>
+                <div class="calculator-result" id="calcResult">
+                    Введите параметры для расчёта
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="application" id="application">
+        <div class="container">
+            <h2 class="section-title">Заявка на подбор <span class="highlight">тура</span></h2>
+            <p class="section-subtitle" id="appSubtitle">Заполните форму</p>
+            <div id="applicationFormWrapper"></div>
+        </div>
+    </section>
+
+    <section class="reviews" id="reviews">
+        <div class="container">
+            <h2 class="section-title">Отзывы <span class="highlight">клиентов</span></h2>
+            <div class="reviews-grid">
+                <div class="review-card"><div class="review-rating">★★★★★</div><p class="review-text">"Отличная организация!"</p><div class="review-author">Анна Соколова</div></div>
+                <div class="review-card"><div class="review-rating">★★★★★</div><p class="review-text">"Всё понравилось!"</p><div class="review-author">Дмитрий Волков</div></div>
+                <div class="review-card"><div class="review-rating">★★★★★</div><p class="review-text">"Рекомендую!"</p><div class="review-author">Максим Андреев</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq" id="faq">
+        <div class="container">
+            <h2 class="section-title">Часто задаваемые <span class="highlight">вопросы</span></h2>
+            <div class="faq-list">
+                <div class="faq-item"><div class="faq-question">Какие документы нужны? <span class="faq-icon">+</span></div><div class="faq-answer">Загранпаспорт, действительный не менее 6 месяцев.</div></div>
+                <div class="faq-item"><div class="faq-question">Можно в рассрочку? <span class="faq-icon">+</span></div><div class="faq-answer">Да, беспроцентная рассрочка от банков-партнёров.</div></div>
+                <div class="faq-item"><div class="faq-question">Что входит в стоимость? <span class="faq-icon">+</span></div><div class="faq-answer">Перелёт, трансфер, проживание, питание, страховка.</div></div>
+                <div class="faq-item"><div class="faq-question">Как отменить бронь? <span class="faq-icon">+</span></div><div class="faq-answer">Условия зависят от туроператора и сроков до вылета.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-col"><div class="footer-logo">✈ ТурЭксперт</div><p>Туристическая компания с 2015 года.</p></div>
+            <div class="footer-col"><h4>Контакты</h4><p>📞 8 (800) 555-23-23</p><p>📧 info@turexpert.ru</p></div>
+            <div class="footer-col"><h4>Режим работы</h4><p>Пн-Пт: 10:00 - 20:00</p><p>Сб: 11:00 - 18:00</p></div>
+        </div>
+        <div class="footer-bottom"><p>© 2026 ТурЭксперт</p></div>
+    </footer>
+
+    <div class="modal" id="authModal"><div class="modal-content"><span class="modal-close">&times;</span><h3>Вход в админ-панель</h3><form id="authForm"><input type="text" id="authLogin" placeholder="Логин"><input type="password" id="authPassword" placeholder="Пароль"><div class="modal-error" id="authError"></div><button type="submit" class="btn btn-primary">Войти</button></form></div></div>
+
+    <div class="modal client-modal" id="clientAuthModal"><div class="modal-content"><span class="modal-close" id="clientModalClose">&times;</span><h3>Личный кабинет</h3><div class="tabs"><button class="tab-btn active" data-tab="login">Вход</button><button class="tab-btn" data-tab="register">Регистрация</button></div><div id="loginTab" class="tab-pane active"><form id="clientLoginForm"><input type="email" id="loginEmail" placeholder="Email"><input type="password" id="loginPassword" placeholder="Пароль"><div class="modal-error" id="clientAuthError"></div><button type="submit" class="btn btn-primary">Войти</button></form></div><div id="registerTab" class="tab-pane"><form id="clientRegisterForm"><input type="text" id="regFullName" placeholder="ФИО"><input type="email" id="regEmail" placeholder="Email"><input type="tel" id="regPhone" placeholder="Телефон"><input type="password" id="regPassword" placeholder="Пароль (мин. 6)"><div class="modal-error" id="regError"></div><button type="submit" class="btn btn-primary">Зарегистрироваться</button></form></div></div></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

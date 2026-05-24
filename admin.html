@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель | ТурЭксперт</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 10px 24px;
+            border: none;
+            background: #f0f2f5;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .admin-tab.active {
+            background: #1abc9c;
+            color: white;
+        }
+        .btn-archive-action {
+            background: #95a5a6;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-restore {
+            background: #1abc9c;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .archive-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 500;
+            background: #95a5a6;
+            color: white;
+        }
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card-small {
+            background: white;
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-card-small-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1abc9c;
+        }
+        .stat-card-small-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body class="admin-body">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🗺 Административная панель</h1>
+            <div>
+                <span id="adminUserInfo">Менеджер</span>
+                <button id="adminLogoutBtn" class="btn btn-outline" style="margin-left: 15px;">Выйти</button>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="admin-stats-grid">
+            <div class="stat-card-small"><div class="stat-card-small-value" id="totalApps">0</div><div class="stat-card-small-label">Всего заявок</div></div>
+            <div class="stat-card-small"><div class="stat-card-small-value" id="newApps">0</div><div class="stat-card-small-label">Новые</div></div>
+            <div class="stat-card-small"><div class="stat-card-small-value" id="inProgressApps">0</div><div class="stat-card-small-label">В работе</div></div>
+            <div class="stat-card-small"><div class="stat-card-small-value" id="activeApps">0</div><div class="stat-card-small-label">Активные</div></div>
+            <div class="stat-card-small"><div class="stat-card-small-value" id="reviewedApps">0</div><div class="stat-card-small-label">Рассмотрено</div></div>
+            <div class="stat-card-small"><div class="stat-card-small-value" id="archivedCount">0</div><div class="stat-card-small-label">В архиве</div></div>
+        </div>
+
+        <!-- График -->
+        <div class="admin-chart">
+            <h3>Распределение заявок по типам отдыха</h3>
+            <canvas id="preferencesChartCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <!-- Вкладки -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="active">📋 Активные заявки</button>
+            <button class="admin-tab" data-tab="reviewed">✅ Рассмотренные</button>
+            <button class="admin-tab" data-tab="archive">📦 Архив</button>
+        </div>
+
+        <!-- Вкладка: Активные заявки (Новые + В работе) -->
+        <div id="activeTab" class="admin-table-wrapper">
+            <h3>Активные заявки <span style="font-size: 14px; color: #7f8c8d; font-weight: normal;">(новые и в работе)</span></h3>
+            <div class="admin-filters">
+                <input type="text" id="filterInput" placeholder="Поиск по ФИО или телефону..." class="filter-input">
+                <select id="statusFilter" class="filter-select">
+                    <option value="all">Все статусы</option>
+                    <option value="new">Новая</option>
+                    <option value="in_progress">В работе</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>ID</th><th>Дата</th><th>ФИО</th><th>Телефон</th><th>Направление</th><th>Бюджет</th><th>Даты</th><th>Статус</th><th>Действия</th></tr>
+                    </thead>
+                    <tbody id="applicationsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вкладка: Рассмотренные заявки (Тур подобран, Оплачено, Документы выданы, Закрыта) -->
+        <div id="reviewedTab" class="admin-table-wrapper" style="display:none;">
+            <h3>Рассмотренные заявки <span style="font-size: 14px; color: #7f8c8d; font-weight: normal;">(обработанные, не в архиве)</span></h3>
+            <div class="admin-filters">
+                <input type="text" id="reviewedFilterInput" placeholder="Поиск по ФИО или телефону..." class="filter-input">
+                <select id="reviewedStatusFilter" class="filter-select">
+                    <option value="all">Все статусы</option>
+                    <option value="tour_selected">Тур подобран</option>
+                    <option value="paid">Оплачено</option>
+                    <option value="documents_sent">Документы выданы</option>
+                    <option value="closed">Закрыта</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>ID</th><th>Дата</th><th>ФИО</th><th>Телефон</th><th>Направление</th><th>Бюджет</th><th>Даты</th><th>Статус</th><th>Действия</th></tr>
+                    </thead>
+                    <tbody id="reviewedTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вкладка: Архив -->
+        <div id="archiveTab" class="admin-table-wrapper" style="display:none;">
+            <h3>Архив заявок <span style="font-size: 14px; color: #7f8c8d; font-weight: normal;">(рассмотренные и отправленные в архив)</span></h3>
+            <div class="admin-filters">
+                <input type="text" id="archiveFilterInput" placeholder="Поиск по ФИО или телефону..." class="filter-input">
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>ID</th><th>Дата</th><th>ФИО</th><th>Телефон</th><th>Направление</th><th>Бюджет</th><th>Даты</th><th>Статус</th><th>Действия</th></tr>
+                    </thead>
+                    <tbody id="archiveTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="admin.js"></script>
+</body>
+</html>
